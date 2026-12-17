@@ -1,0 +1,148 @@
+<UserControl x:Class="TouShangLaiAirPlay.Controls.DeviceSlotView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <Border x:Name="RootBorder"
+            Background="#FFFDFB"
+            BorderBrush="#EADCE8"
+            BorderThickness="2"
+            CornerRadius="16"
+            ClipToBounds="True"
+            MouseLeftButtonDown="RootBorder_MouseLeftButtonDown">
+        <Border.ContextMenu>
+            <ContextMenu x:Name="SlotMenu" Opened="SlotMenu_Opened">
+                <MenuItem x:Name="MenuMaximize" Header="⛶ 最大化此畫面" Click="MaximizeBtn_Click"/>
+                <MenuItem x:Name="MenuRotate" Header="⟳ 順時針旋轉 90°" Click="RotateBtn_Click"/>
+                <MenuItem x:Name="MenuRotateReset" Header="↺ 重設旋轉" Click="MenuRotateReset_Click"/>
+                <MenuItem x:Name="MenuStretch" Header="↔ 拉伸填滿畫面" IsCheckable="True" Click="MenuStretch_Click"/>
+                <MenuItem x:Name="MenuMute" Header="🔇 靜音此裝置" IsCheckable="True" Click="MuteBtn_Click"/>
+                <Separator/>
+                <MenuItem x:Name="MenuFullscreen" Header="⛶ 全螢幕" Click="MenuFullscreen_Click"/>
+                <MenuItem x:Name="MenuDisconnect" Header="✕ 中斷此裝置" Click="DisconnectBtn_Click"/>
+            </ContextMenu>
+        </Border.ContextMenu>
+        <Grid>
+            <!-- Video Canvas (LayoutTransform keeps Stretch correct after rotation) -->
+            <Image x:Name="VideoImage"
+                   Stretch="Uniform"
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Visibility="Collapsed">
+                <Image.LayoutTransform>
+                    <RotateTransform x:Name="VideoRotate" Angle="0"/>
+                </Image.LayoutTransform>
+            </Image>
+
+            <!-- Idle / Waiting Placeholder (Macaron Pastel Card) -->
+            <StackPanel x:Name="IdlePanel"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Margin="18">
+                <Border x:Name="IdleBadgeCircle"
+                        Width="60" Height="60"
+                        CornerRadius="30"
+                        Background="#EAF6FD"
+                        BorderBrush="#B9E2FA"
+                        BorderThickness="2"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,12">
+                    <TextBlock x:Name="IdleSlotNumberText"
+                               Text="1"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Foreground="#2A6F97"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock x:Name="IdleTitleText"
+                           Text="等待裝置 1 連線"
+                           FontSize="16"
+                           FontWeight="Bold"
+                           Foreground="#4A3F55"
+                           HorizontalAlignment="Center"/>
+                <TextBlock x:Name="IdleHintText"
+                           Text="在 iPhone / iPad 控制中心開啟「螢幕鏡像輸出」"
+                           FontSize="12.5"
+                           Foreground="#8B7E98"
+                           HorizontalAlignment="Center"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Top Floating Frosted Macaron Bar (hidden in fullscreen) -->
+            <Border x:Name="TopOverlay"
+                    VerticalAlignment="Top"
+                    Background="#DCFFFFFF"
+                    Padding="12,7"
+                    BorderBrush="#EAE0EC"
+                    BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusDot"
+                                 Width="9" Height="9"
+                                 Fill="#D0C4D8"
+                                 Margin="0,0,8,0"/>
+                        <Border x:Name="SlotBadge"
+                                Background="#EAF6FD"
+                                CornerRadius="8"
+                                Padding="8,2"
+                                Margin="0,0,8,0">
+                            <TextBlock x:Name="SlotLabelText"
+                                       Text="裝置 1"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="#2A6F97"/>
+                        </Border>
+                        <TextBlock x:Name="DeviceNameText"
+                                   Text="尚未連線"
+                                   FontSize="13"
+                                   FontWeight="Bold"
+                                   Foreground="#43384D"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxWidth="220"/>
+                        <TextBlock x:Name="StatsText"
+                                   Text=""
+                                   FontSize="11"
+                                   Foreground="#887B94"
+                                   Margin="10,1,0,0"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="MuteBtn"
+                                Content="🔊"
+                                Margin="0,0,5,0"
+                                Style="{StaticResource SlotOverlayButton}"
+                                Click="MuteBtn_Click"
+                                ToolTip="開啟或靜音此裝置的聲音"/>
+                        <Button x:Name="RotateBtn"
+                                Content="⟳ 旋轉"
+                                Margin="0,0,5,0"
+                                Style="{StaticResource SlotOverlayButton}"
+                                Click="RotateBtn_Click"
+                                ToolTip="畫面方向不對時，點此順時針旋轉 90°（會記住此裝置的設定）"/>
+                        <Button x:Name="MaximizeBtn"
+                                Content="⛶ 最大化"
+                                Margin="0,0,5,0"
+                                Style="{StaticResource SlotOverlayButton}"
+                                Click="MaximizeBtn_Click"
+                                ToolTip="最大化此裝置畫面（或雙擊畫面）"/>
+                        <Button x:Name="DisconnectBtn"
+                                Content="✕"
+                                Style="{StaticResource SlotOverlayButton}"
+                                Visibility="Collapsed"
+                                Click="DisconnectBtn_Click"
+                                ToolTip="中斷此裝置連線"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>
