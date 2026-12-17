@@ -1,0 +1,4 @@
+module CFairPlay {
+    header "fairplay.h"
+    export *
+}
